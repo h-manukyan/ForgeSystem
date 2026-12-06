@@ -27,3 +27,7 @@ add_test(NAME overflow-test
 
 add_test(NAME overflow-boundary
         COMMAND forge-tests overflow-boundary)
+
+add_executable(forge-result-tests result_tests.cpp)
+target_link_libraries(forge-result-tests PRIVATE forge-core)
+add_test(NAME result-tests COMMAND forge-result-tests)
