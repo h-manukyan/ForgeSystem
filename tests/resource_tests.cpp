@@ -1,3 +1,4 @@
+#include "forge/core/Forge.h"
 #include "forge/core/Resource.h"
 #include <iostream>
 #include <limits>
@@ -65,6 +66,32 @@ bool testAddResource()
     return true;
 }
 
+bool testForgeAddResource()
+{
+    forge::Forge forge("test-forge", 10);
+
+    const auto added = forge.AddResource(5);
+    if (!check(added.hasValue() && added.value() == 15 && forge.GetResourceValue() == 15,
+               "Adding 5 should return and store the balance 15")) {return false;}
+
+    const auto zero = forge.AddResource(0);
+    if (!check(zero.hasValue() && zero.value() == 15,
+               "Adding 0 should succeed with the same balance")) {return false;}
+
+    const auto invalid = forge.AddResource(-3);
+    if (!check(!invalid.hasValue() && invalid.error().getType() == forge::core::ErrorType::InvalidArgument,
+               "Adding a negative amount should return InvalidArgument")) {return false;}
+    if (!check(forge.GetResourceValue() == 15,
+               "Invalid addition should leave the balance unchanged")) {return false;}
+
+    const auto overflow = forge.AddResource(std::numeric_limits<int>::max());
+    if (!check(!overflow.hasValue() && overflow.error().getType() == forge::core::ErrorType::Overflow,
+               "Adding beyond the maximum balance should return Overflow")) {return false;}
+
+    return check(forge.GetResourceValue() == 15,
+                 "Overflow should leave the balance unchanged");
+}
+
 //Resource amount setting test function
 bool testSetValue()
 {
@@ -129,6 +156,7 @@ int main(int argc, char* argv[]) {
         if (testName == "insufficient-resource") return reportTest("Insufficient resource",testInsufficientResource()) ? 0 : 1;
         if (testName == "invalid-consumption") return reportTest("Invalid consumption",testInvalidConsumption()) ? 0 : 1;
         if (testName == "add-resource") return reportTest("Add resource",testAddResource()) ? 0 : 1;
+        if (testName == "forge-add-resource") return reportTest("Forge add resource",testForgeAddResource()) ? 0 : 1;
         if (testName == "set-value") return reportTest("Set value",testSetValue()) ? 0 : 1;
         if (testName == "overflow-test") return reportTest("Overflow",testOverflow()) ? 0 : 1;
         if (testName == "overflow-boundary") return reportTest("Overflow boundary",testOverflowBoundary()) ? 0 : 1;
@@ -147,6 +175,7 @@ int main(int argc, char* argv[]) {
     if (!reportTest("Insufficient resource",testInsufficientResource())) {allPassed = false;}
     if (!reportTest("Invalid consumption",testInvalidConsumption())) {allPassed = false;}
     if (!reportTest("Add resource",testAddResource())) {allPassed = false;}
+    if (!reportTest("Forge add resource",testForgeAddResource())) {allPassed = false;}
     if (!reportTest("Set value",testSetValue())) {allPassed = false;}
     if (!reportTest("Overflow",testOverflow())) {allPassed = false;}
     if (!reportTest("Overflow boundary", testOverflowBoundary())) {allPassed = false;}

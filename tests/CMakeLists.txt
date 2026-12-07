@@ -19,6 +19,9 @@ add_test(NAME invalid-consumption
 add_test(NAME add-resource
         COMMAND forge-tests add-resource)
 
+add_test(NAME forge-add-resource
+        COMMAND forge-tests forge-add-resource)
+
 add_test(NAME set-value
         COMMAND forge-tests set-value)
 

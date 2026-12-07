@@ -3,6 +3,7 @@
 #include <string>
 
 #include "Resource.h"
+#include "Result.h"
 
 namespace forge
 {
@@ -21,7 +22,7 @@ namespace forge
         void SetResourceValue(int value);
         int GetResourceValue() const;
 
-        void AddResource(int amount);
+        core::Result<int> AddResource(int amount);
         ConsumeResult ConsumeResource(int amount);
 
         const std::string& GetName() const;

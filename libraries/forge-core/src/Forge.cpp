@@ -11,7 +11,25 @@ namespace forge
 
     void Forge::SetResourceValue(int value){resource.SetValue(value);}
     int Forge::GetResourceValue() const{return resource.GetValue();}
-    void Forge::AddResource(int amount){resource.Add(amount);}
+    core::Result<int> Forge::AddResource(int amount)
+    {
+        switch (resource.Add(amount))
+        {
+            case ConsumeResult::Success:
+                return core::Result<int>::success(resource.GetValue());
+            case ConsumeResult::InvalidAmount:
+                return core::Result<int>::failure(
+                    {core::ErrorType::InvalidArgument, "Resource addition requires a nonnegative amount"});
+            case ConsumeResult::Overflow:
+                return core::Result<int>::failure(
+                    {core::ErrorType::Overflow, "Resource addition exceeds the maximum balance"});
+            case ConsumeResult::InsufficientResource:
+                break;
+        }
+
+        return core::Result<int>::failure(
+            {core::ErrorType::InternalError, "Unexpected result from resource addition"});
+    }
     ConsumeResult Forge::ConsumeResource(int amount) {return resource.Consume(amount);}
 
     const std::string& Forge::GetName() const {return this->name;}
