@@ -22,6 +22,9 @@ add_test(NAME add-resource
 add_test(NAME forge-add-resource
         COMMAND forge-tests forge-add-resource)
 
+add_test(NAME forge-consume-resource
+        COMMAND forge-tests forge-consume-resource)
+
 add_test(NAME set-value
         COMMAND forge-tests set-value)
 

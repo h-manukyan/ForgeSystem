@@ -92,6 +92,34 @@ bool testForgeAddResource()
                  "Overflow should leave the balance unchanged");
 }
 
+bool testForgeConsumeResource()
+{
+    forge::Forge partial("partial", 10);
+    const auto consumed = partial.ConsumeResource(3);
+    if (!check(consumed.hasValue() && consumed.value() == 7 && partial.GetResourceValue() == 7,
+               "Consuming 3 should return and store the balance 7")) {return false;}
+
+    forge::Forge exact("exact", 10);
+    const auto emptied = exact.ConsumeResource(10);
+    if (!check(emptied.hasValue() && emptied.value() == 0 && exact.GetResourceValue() == 0,
+               "Consuming the entire balance should succeed with 0")) {return false;}
+
+    forge::Forge negative("negative", 10);
+    const auto invalid = negative.ConsumeResource(-3);
+    if (!check(!invalid.hasValue() && invalid.error().getType() == forge::core::ErrorType::InvalidArgument,
+               "Consuming a negative amount should return InvalidArgument")) {return false;}
+    if (!check(negative.GetResourceValue() == 10,
+               "Invalid consumption should preserve the balance")) {return false;}
+
+    forge::Forge insufficient("insufficient", 10);
+    const auto rejected = insufficient.ConsumeResource(12);
+    if (!check(!rejected.hasValue() && rejected.error().getType() == forge::core::ErrorType::InsufficientResource,
+               "Consuming beyond the balance should return InsufficientResource")) {return false;}
+
+    return check(insufficient.GetResourceValue() == 10,
+                 "Insufficient resource should preserve the balance");
+}
+
 //Resource amount setting test function
 bool testSetValue()
 {
@@ -157,6 +185,7 @@ int main(int argc, char* argv[]) {
         if (testName == "invalid-consumption") return reportTest("Invalid consumption",testInvalidConsumption()) ? 0 : 1;
         if (testName == "add-resource") return reportTest("Add resource",testAddResource()) ? 0 : 1;
         if (testName == "forge-add-resource") return reportTest("Forge add resource",testForgeAddResource()) ? 0 : 1;
+        if (testName == "forge-consume-resource") return reportTest("Forge consume resource",testForgeConsumeResource()) ? 0 : 1;
         if (testName == "set-value") return reportTest("Set value",testSetValue()) ? 0 : 1;
         if (testName == "overflow-test") return reportTest("Overflow",testOverflow()) ? 0 : 1;
         if (testName == "overflow-boundary") return reportTest("Overflow boundary",testOverflowBoundary()) ? 0 : 1;
@@ -176,6 +205,7 @@ int main(int argc, char* argv[]) {
     if (!reportTest("Invalid consumption",testInvalidConsumption())) {allPassed = false;}
     if (!reportTest("Add resource",testAddResource())) {allPassed = false;}
     if (!reportTest("Forge add resource",testForgeAddResource())) {allPassed = false;}
+    if (!reportTest("Forge consume resource",testForgeConsumeResource())) {allPassed = false;}
     if (!reportTest("Set value",testSetValue())) {allPassed = false;}
     if (!reportTest("Overflow",testOverflow())) {allPassed = false;}
     if (!reportTest("Overflow boundary", testOverflowBoundary())) {allPassed = false;}

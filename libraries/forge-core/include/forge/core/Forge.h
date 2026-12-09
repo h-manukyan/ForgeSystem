@@ -23,7 +23,7 @@ namespace forge
         int GetResourceValue() const;
 
         core::Result<int> AddResource(int amount);
-        ConsumeResult ConsumeResource(int amount);
+        core::Result<int> ConsumeResource(int amount);
 
         const std::string& GetName() const;
         void SetName(const std::string& newName);

@@ -30,7 +30,25 @@ namespace forge
         return core::Result<int>::failure(
             {core::ErrorType::InternalError, "Unexpected result from resource addition"});
     }
-    ConsumeResult Forge::ConsumeResource(int amount) {return resource.Consume(amount);}
+    core::Result<int> Forge::ConsumeResource(int amount)
+    {
+        switch (resource.Consume(amount))
+        {
+            case ConsumeResult::Success:
+                return core::Result<int>::success(resource.GetValue());
+            case ConsumeResult::InvalidAmount:
+                return core::Result<int>::failure(
+                    {core::ErrorType::InvalidArgument, "Resource consumption requires a nonnegative amount"});
+            case ConsumeResult::InsufficientResource:
+                return core::Result<int>::failure(
+                    {core::ErrorType::InsufficientResource, "Requested amount exceeds the resource balance"});
+            case ConsumeResult::Overflow:
+                break;
+        }
+
+        return core::Result<int>::failure(
+            {core::ErrorType::InternalError, "Unexpected result from resource consumption"});
+    }
 
     const std::string& Forge::GetName() const {return this->name;}
     void Forge::SetName(const std::string& newName){ if (!newName.empty()){this->name = newName;}}
